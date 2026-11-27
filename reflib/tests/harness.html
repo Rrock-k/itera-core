@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reflib Library Harness</title>
+  <link rel="stylesheet" href="../library.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <header class="brand"><p>Reflib</p><h1>Saved</h1></header>
+      <label class="search-field"><span data-lucide="search"></span><input id="search-input" type="search" placeholder="Search references"></label>
+      <nav class="filter-group">
+        <button class="filter active" type="button" data-filter-type="all" data-filter-value="all">
+          <span class="filter-label"><span data-lucide="archive"></span><span>All references</span></span>
+          <strong id="all-count">0</strong>
+        </button>
+      </nav>
+      <section><h2>Collections</h2><div id="collection-filters" class="filter-group"></div></section>
+      <section><h2>Domains</h2><div id="domain-filters" class="filter-group"></div></section>
+      <section class="stories-section"><h2>All saved</h2><div id="story-list" class="story-list"></div></section>
+    </aside>
+
+    <main class="workbench">
+      <header class="topbar">
+        <div class="story-heading"><p class="eyebrow">Canvas</p><h2 id="story-title">No reference selected</h2><p id="story-subtitle"></p></div>
+        <div class="tools">
+          <div class="segmented" aria-label="Preview mode">
+            <button class="active" type="button" data-preview-mode="element">Element</button>
+            <button type="button" data-preview-mode="page">Page</button>
+          </div>
+          <select id="state-select" aria-label="Recorded state" hidden></select>
+          <select id="sort-select" aria-label="Sort references"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="domain">Domain</option></select>
+        </div>
+      </header>
+      <section id="stage" class="stage" aria-live="polite"></section>
+      <section id="stage-meta" class="stage-meta" aria-live="polite"></section>
+      <section id="reference-strip" class="reference-strip" aria-live="polite"></section>
+    </main>
+
+    <aside id="inspector" class="inspector" aria-live="polite"></aside>
+  </div>
+
+  <script>
+    const initialPatch = '<article class="card" data-reflib-selection data-reflib-node="r0-0"><strong data-reflib-node="r0-1">HTML reference</strong><span data-reflib-node="r0-2">Rendered from saved markup.</span><button class="trigger" data-reflib-node="r0-3">Action</button></article>';
+    const hoverPatch = initialPatch.replace('Rendered from saved markup.', 'Recorded hover state.');
+    const openPatch = initialPatch.replace('Rendered from saved markup.', 'Recorded open state.').replace('<button class="trigger" data-reflib-node="r0-3">Action</button>', '<button class="trigger" data-reflib-node="r0-3" aria-expanded="true">Action</button><div role="menu">Recorded menu</div>');
+    const pageHtml = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'"><style>body{margin:0;min-height:1200px;font:16px system-ui;color:#17202a;background:#eef1eb}header{padding:32px 48px;background:#dff3ee}.page-shell{padding:72px 120px}.card{width:280px;padding:24px;border-radius:18px;background:#fff;box-shadow:0 18px 50px #4338ca24}.card strong{display:block;font-size:22px;margin-bottom:8px}.card button{margin-top:16px;padding:10px 14px;border:0;border-radius:9px;background:#4338ca;color:white}</style></head><body><header><h1>Full page context</h1></header><main class="page-shell">${initialPatch}</main></body></html>`;
+    const capsule = {
+      version: 1,
+      page: { html: pageHtml, nodeCount: 12 },
+      viewport: { width: 1440, height: 900, devicePixelRatio: 2, scrollX: 0, scrollY: 0 },
+      fontCss: '@font-face{font-family:"Harness Font";src:url("data:font/woff2;base64,d09GMgABAAAA") format("woff2")}',
+      embeddedFonts: { fileCount: 1, byteCount: 9 },
+      recording: {
+        version: 2,
+        startedAt: new Date().toISOString(),
+        endedAt: new Date().toISOString(),
+        states: [
+          { id: 'state_initial', label: 'Initial', action: { type: 'initial', label: 'Initial' }, patch: { html: initialPatch, nodeCount: 4, companions: [] } },
+          { id: 'state_hover', label: 'Hover button.trigger', action: { type: 'pointerover', target: 'button.trigger', targetSelector: '[data-reflib-node="r0-3"]', label: 'Hover button.trigger' }, patch: { html: hoverPatch, nodeCount: 4, companions: [] } },
+          { id: 'state_open', label: 'Click button.trigger', action: { type: 'click', target: 'button.trigger', targetSelector: '[data-reflib-node="r0-3"]', label: 'Click button.trigger' }, patch: { html: openPatch, nodeCount: 5, companions: [] } }
+        ],
+        transitions: [
+          { from: 'state_initial', to: 'state_hover', action: { type: 'pointerover', target: 'button.trigger', targetSelector: '[data-reflib-node="r0-3"]' } },
+          { from: 'state_hover', to: 'state_open', action: { type: 'click', target: 'button.trigger', targetSelector: '[data-reflib-node="r0-3"]' } }
+        ]
+      }
+    };
+    const fixture = {
+      schemaVersion: 4,
+      id: 'ref_harness',
+      createdAt: new Date().toISOString(),
+      collections: ['Navigation', 'Dashboard'],
+      tags: ['html', 'reference'],
+      note: 'Local browser verification fixture.',
+      source: { url: 'https://example.com/product', title: 'Example product', domain: 'example.com' },
+      selection: {
+        label: 'article.card',
+        tagName: 'article',
+        selector: '.card',
+        domPath: ['html', 'body', 'article.card'],
+        bounds: { x: 120, y: 160, width: 280, height: 190 },
+        viewportBounds: { x: 120, y: 160, width: 280, height: 190 },
+        outerHTML: { value: '<article class="card">...</article>', charCount: 40, truncated: false },
+        computedStyle: { display: 'block', width: '280px', padding: '24px', background: 'rgb(255, 255, 255)', color: 'rgb(23, 32, 42)', 'border-radius': '18px' }
+      },
+      snapshot: { pageChars: pageHtml.length, nodeCount: 12, viewport: capsule.viewport },
+      recordingSummary: { stateCount: 3, transitionCount: 2 }
+    };
+    window.chrome = {
+      runtime: {
+        lastError: null,
+        sendMessage(message, callback) {
+          if (message.type === 'REFLIB_LIST_REFERENCES') callback({ ok: true, references: [fixture] });
+          else if (message.type === 'REFLIB_GET_CAPSULE') callback({ ok: true, capsule });
+          else if (message.type === 'REFLIB_DELETE_REFERENCE') callback({ ok: true });
+          else callback({ ok: false, error: 'Unsupported harness message' });
+        }
+      }
+    };
+  </script>
+  <script src="../reference-schema.js"></script>
+  <script src="../lucide-icons.js"></script>
+  <script src="../library.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).has('player-test')) {
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          const iframe = document.querySelector('iframe.stage-document');
+          const button = iframe?.contentDocument?.querySelector('[data-reflib-node="r0-3"]');
+          button?.dispatchEvent(new MouseEvent('pointerover', { bubbles: true, cancelable: true, view: iframe.contentWindow }));
+          const hoverState = document.getElementById('state-select').value;
+          setTimeout(() => {
+            const currentIframe = document.querySelector('iframe.stage-document');
+            currentIframe?.contentDocument?.querySelector('[data-reflib-node="r0-3"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: currentIframe.contentWindow }));
+            setTimeout(() => {
+              const output = document.createElement('output');
+              output.id = 'player-test-result';
+              output.textContent = JSON.stringify({
+                hoverState,
+                selectedState: document.getElementById('state-select').value,
+                hasOpenState: document.querySelector('iframe.stage-document')?.contentDocument?.body?.textContent?.includes('Recorded open state.') || false,
+                hasRecordedMenu: Boolean(document.querySelector('iframe.stage-document')?.contentDocument?.querySelector('[role="menu"]'))
+              });
+              document.body.appendChild(output);
+            }, 120);
+          }, 120);
+        }, 120);
+      });
+    }
+
+    if (new URLSearchParams(location.search).has('shadow-patch-test')) {
+      window.addEventListener('load', () => {
+        const patch = '<article data-reflib-selection><template shadowrootmode="open"><div>Shadow patch content</div></template></article>';
+        const parsed = parsePatchElement(document, patch);
+        const output = document.createElement('output');
+        output.id = 'shadow-patch-test-result';
+        output.textContent = JSON.stringify({
+          hasShadowRoot: Boolean(parsed && parsed.shadowRoot),
+          hasContent: Boolean(parsed && parsed.shadowRoot && parsed.shadowRoot.textContent.includes('Shadow patch content'))
+        });
+        document.body.appendChild(output);
+      });
+    }
+
+    if (new URLSearchParams(location.search).has('visual-fallback-test')) {
+      capsule.capture = { selectedImageDataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' };
+      capsule.recording.states[0].patch = {
+        html: '<article data-reflib-selection></article>',
+        nodeCount: 1,
+        companions: []
+      };
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          const image = document.querySelector('iframe.stage-document')?.contentDocument?.querySelector('[data-reflib-visual-fallback]');
+          const output = document.createElement('output');
+          output.id = 'visual-fallback-test-result';
+          output.textContent = JSON.stringify({
+            hasVisualFallback: Boolean(image),
+            fallbackWidth: image?.style.width || ''
+          });
+          document.body.appendChild(output);
+        }, 120);
+      });
+    }
+
+    if (new URLSearchParams(location.search).has('text-fallback-test')) {
+      window.addEventListener('load', () => {
+        const expected = '// Google code\nconst beat = 1;';
+        const parsed = parsePatchElement(document, {
+          html: '<pre data-reflib-selection></pre>',
+          textContent: expected
+        });
+        const legacyPatch = patchWithReferenceText(
+          { html: '<pre data-reflib-selection></pre>' },
+          { selection: { text: { value: expected } } }
+        );
+        const legacyParsed = parsePatchElement(document, legacyPatch);
+        const output = document.createElement('output');
+        output.id = 'text-fallback-test-result';
+        output.textContent = JSON.stringify({
+          textRestored: parsed?.textContent === expected,
+          legacyTextRestored: legacyParsed?.textContent === expected,
+          savedText: parsed?.textContent || ''
+        });
+        document.body.appendChild(output);
+      });
+    }
+
+    if (new URLSearchParams(location.search).has('google-code-test')) {
+      window.addEventListener('load', () => {
+        const expected = '// Google code\nconst beat = 1;';
+        const parsed = parsePatchElement(document, {
+          html: '<pre data-reflib-selection><code><span class="comment">// Google code</span><span>\n</span><span class="keyword">const</span><span> beat = 1;</span></code></pre>',
+          textContent: expected
+        });
+        const output = document.createElement('output');
+        output.id = 'google-code-test-result';
+        output.textContent = JSON.stringify({
+          textPreserved: parsed?.textContent === expected,
+          childCount: parsed?.querySelectorAll('code > span').length || 0
+        });
+        document.body.appendChild(output);
+      });
+    }
+
+    if (new URLSearchParams(location.search).has('stale-marker-test')) {
+      fixture.selection.text = { value: 'Expected saved code' };
+      capsule.recording.states[0].patch = {
+        html: '<pre data-reflib-selection><code>Expected saved code</code></pre>',
+        textContent: 'Expected saved code',
+        nodeCount: 2,
+        companions: []
+      };
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          const previewDocument = document.querySelector('iframe.stage-document')?.contentDocument;
+          const output = document.createElement('output');
+          output.id = 'stale-marker-test-result';
+          output.textContent = JSON.stringify({
+            hasExpectedText: previewDocument?.body?.textContent?.includes('Expected saved code') || false,
+            preservedPageContext: previewDocument?.body?.textContent?.includes('Full page context') || false
+          });
+          document.body.appendChild(output);
+        }, 120);
+      });
+    }
+
+    if (new URLSearchParams(location.search).has('layout-context-test')) {
+      const layoutPatch = '<div class="w-full" data-reflib-selection><span>Expected saved layout</span></div>';
+      capsule.page = {
+        html: '<!doctype html><html><head><style>*{box-sizing:border-box}html,body{margin:0}body{font:16px system-ui}.layout-shell{width:640px;margin:40px auto;padding:16px;background:#eef1eb}.layout-content{display:flex;width:100%;padding:12px;background:#dce8e4}.w-full{width:100%;min-width:0;padding:20px;background:#fff;overflow:hidden}</style></head><body><div class="layout-shell"><div class="w-full">Stale page marker</div><div class="layout-content"><div class="w-full" data-reflib-selection><span>Original page element</span></div></div></div></body></html>',
+        nodeCount: 11
+      };
+      capsule.recording.states = [{
+        id: 'state_layout',
+        label: 'Initial',
+        action: { type: 'initial', label: 'Initial' },
+        patch: { html: layoutPatch, textContent: 'Expected saved layout', nodeCount: 2, companions: [] }
+      }];
+      fixture.selection = {
+        label: 'div.w-full',
+        tagName: 'div',
+        selector: '.w-full',
+        text: { value: 'Expected saved layout' },
+        bounds: { x: 428, y: 96, width: 576, height: 62 },
+        viewportBounds: { x: 428, y: 96, width: 576, height: 62 }
+      };
+      capsule.recording.transitions = [];
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          const previewDocument = document.querySelector('iframe.stage-document')?.contentDocument;
+          const selected = previewDocument?.querySelector('[data-reflib-selection]');
+          const output = document.createElement('output');
+          output.id = 'layout-context-test-result';
+          output.textContent = JSON.stringify({
+            hasSavedText: previewDocument?.body?.textContent?.includes('Expected saved layout') || false,
+            keepsPageShell: Boolean(previewDocument?.querySelector('.layout-shell')),
+            keepsContainingLayout: selected?.parentElement?.className === 'layout-content',
+            selectedWidth: selected ? Math.round(selected.getBoundingClientRect().width) : 0,
+            iframeWidth: document.querySelector('iframe.stage-document')?.style.width || ''
+          });
+          document.body.appendChild(output);
+        }, 180);
+      });
+    }
+  </script>
+</body>
+</html>

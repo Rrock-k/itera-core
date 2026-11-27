@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Itera · Tasks</title>
+  <link rel="stylesheet" href="/extension-sidepanel.css">
+  <link rel="stylesheet" href="/tasks.css">
+</head>
+<body>
+  <main class="tasks-app">
+    <header class="app-header">
+      <div class="app-brand" aria-label="Itera">
+        <span class="app-mark" aria-hidden="true">I</span>
+        <div class="app-brand-copy">
+          <strong>Itera</strong>
+          <span id="pageMeta">Gate-owned project queue</span>
+        </div>
+      </div>
+
+      <div class="app-context">
+        <label class="compact-field project-field">
+          <span>Project</span>
+          <select id="workspaceSelect" aria-label="Project"></select>
+        </label>
+      </div>
+
+      <nav id="viewSwitcher" class="view-switcher" aria-label="Workspace views">
+        <button class="view-switcher-button is-active" type="button" data-view="tasks" aria-current="page">Tasks</button>
+        <button class="view-switcher-button" type="button" data-view="threads">Threads</button>
+      </nav>
+
+      <button id="settingsButton" class="header-action" type="button" aria-expanded="false" aria-controls="settingsPanel">Settings</button>
+    </header>
+
+    <aside id="settingsPanel" class="settings-panel" hidden>
+      <header class="settings-head">
+        <div>
+          <strong>Project settings</strong>
+          <span>Secondary controls for the selected project</span>
+        </div>
+        <button id="settingsCloseButton" class="quiet-button" type="button">Done</button>
+      </header>
+
+      <div class="settings-grid">
+        <section class="settings-card settings-queue-card">
+          <div class="settings-card-copy">
+            <strong>Current queue</strong>
+            <span>Select a queue here only to rename or delete it.</span>
+          </div>
+          <label class="compact-field settings-queue-field">
+            <span>Queue</span>
+            <select id="taskQueueSelect" aria-label="Task queue"></select>
+          </label>
+          <div class="settings-actions">
+            <button id="taskQueueRenameButton" class="quiet-button" type="button">Rename</button>
+            <button id="taskQueueDeleteButton" class="quiet-button is-danger" type="button">Delete</button>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <div class="settings-card-copy">
+            <strong>Preview access</strong>
+            <span>Expose a container preview through the Gate public origin.</span>
+          </div>
+          <label id="previewPublicField" class="preview-public-field">
+            <input id="previewPublicToggle" type="checkbox">
+            <span>Public preview</span>
+          </label>
+        </section>
+
+        <section class="settings-card">
+          <div class="settings-card-copy">
+            <strong>Projects</strong>
+            <span>Register another folder already visible to Gate.</span>
+          </div>
+          <button id="workspaceAddButton" class="quiet-button" type="button" aria-expanded="false">Add folder</button>
+        </section>
+      </div>
+
+      <form id="workspaceForm" class="workspace-add-form" hidden>
+        <div class="workspace-add-grid">
+          <label>
+            <span>Name</span>
+            <input id="workspaceNameInput" type="text" placeholder="Existing project" autocomplete="off" required>
+          </label>
+          <label>
+            <span>Workspace ID</span>
+            <input id="workspaceIdInput" type="text" placeholder="generated from name" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="workspace-root-field">
+            <span>Absolute server path</span>
+            <div class="workspace-root-control">
+              <input id="workspaceRootInput" type="text" placeholder="/project/apps/example" autocomplete="off" spellcheck="false" required>
+              <button id="workspaceBrowseButton" class="quiet-button" type="button" aria-expanded="false">Browse</button>
+            </div>
+          </label>
+          <label>
+            <span>Runtime</span>
+            <select id="workspaceRuntimeSelect">
+              <option value="container">Container</option>
+            </select>
+          </label>
+        </div>
+
+        <section id="workspaceFolderPicker" class="workspace-folder-picker" aria-label="Server folder picker" hidden>
+          <header class="workspace-folder-picker-header">
+            <button id="workspaceFolderUpButton" class="quiet-button" type="button">Up</button>
+            <code id="workspaceFolderPath" class="workspace-folder-path"></code>
+            <button id="workspaceFolderUseButton" class="quiet-button" type="button">Use folder</button>
+          </header>
+          <div id="workspaceFolderList" class="workspace-folder-list" aria-live="polite"></div>
+        </section>
+
+        <p class="workspace-add-help">Browse shows folders visible to Gate. External folders must also be mounted at the same absolute path.</p>
+        <div class="workspace-add-footer">
+          <span id="workspaceAddStatus" class="workspace-add-status" aria-live="polite"></span>
+          <div class="workspace-add-actions">
+            <button id="workspaceCancelButton" type="button">Cancel</button>
+            <button id="workspaceSubmitButton" class="is-primary" type="submit">Register folder</button>
+          </div>
+        </div>
+      </form>
+
+      <section id="telegramAccessPanel" class="telegram-access-panel" hidden>
+        <header class="telegram-access-head">
+          <div>
+            <strong>Telegram access</strong>
+            <span>Gate-owned project grants</span>
+          </div>
+        </header>
+        <form id="telegramAccessForm" class="telegram-access-form">
+          <input id="telegramAccessInput" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Telegram user ID" autocomplete="off" required>
+          <button id="telegramAccessGrantButton" class="quiet-button" type="submit">Grant</button>
+        </form>
+        <div id="telegramAccessList" class="telegram-access-list" aria-live="polite"></div>
+      </section>
+    </aside>
+
+    <section id="tasksPanel" class="page-view tasks-page-panel">
+      <header class="view-header tasks-page-heading">
+        <div class="tasks-page-heading-copy">
+          <h1>Tasks</h1>
+          <p id="tasksMeta">Loading the project roadmap…</p>
+        </div>
+        <div class="view-actions">
+          <button id="refreshButton" class="quiet-button" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <div id="taskCreateMount"></div>
+
+      <div id="tasksBox" class="tasks-feed" aria-live="polite">
+        <div class="state-panel">
+          <div class="state-icon is-loading" aria-hidden="true"></div>
+          <div class="state-content">
+            <strong class="state-title">Loading tasks</strong>
+            <p class="state-description">Reading the server-owned task queue.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="threadsPanel" class="page-view threads-page-panel" hidden>
+      <header class="view-header threads-page-heading">
+        <div>
+          <h1>Threads</h1>
+          <p id="threadsMeta">Gate-owned project conversations</p>
+        </div>
+        <button id="threadNewButton" class="is-primary" type="button">New thread</button>
+      </header>
+
+      <div class="threads-layout">
+        <div id="threadsList" class="threads-list" aria-live="polite"></div>
+
+        <div id="threadEmptyState" class="thread-empty-state">
+          <div class="thread-empty-icon" aria-hidden="true">↗</div>
+          <strong>Select a thread</strong>
+          <span>Continue a project conversation or start a new one.</span>
+        </div>
+
+        <section id="threadConversation" class="thread-conversation" hidden>
+          <header class="thread-conversation-head">
+            <div class="thread-title-row">
+              <button id="threadBackButton" class="thread-back-button" type="button" aria-label="Back to Threads">‹</button>
+              <div>
+                <strong id="threadTitle">Thread</strong>
+                <span id="threadTaskLink"></span>
+              </div>
+            </div>
+            <div class="thread-actions">
+              <button id="threadPrepareButton" class="quiet-button" type="button">Prepare task</button>
+              <button id="threadAcceptButton" class="is-primary" type="button" hidden>Accept task</button>
+            </div>
+          </header>
+
+          <div id="threadMessages" class="thread-messages" aria-live="polite"></div>
+
+          <form id="threadForm" class="thread-form">
+            <textarea id="threadInput" rows="3" placeholder="Write to the project agent" spellcheck="true" required></textarea>
+            <button id="threadSendButton" class="is-primary" type="submit">Send</button>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="errorToast" class="tasks-error-toast" hidden role="alert"></div>
+  <script src="/boundary-transport.js"></script>
+  <script src="/tasks-ui.js"></script>
+  <script src="/tasks.js"></script>
+</body>
+</html>

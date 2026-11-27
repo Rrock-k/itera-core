@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Reflib Capsule Storage Harness</title>
+</head>
+<body>
+  <output id="storage-test-result">Running…</output>
+  <script>
+    const storageState = {};
+    window.chrome = {
+      runtime: {
+        lastError: null,
+        onMessage: { addListener() {} }
+      },
+      storage: {
+        local: {
+          get(defaults, callback) {
+            const key = Object.keys(defaults)[0];
+            callback({ [key]: Object.prototype.hasOwnProperty.call(storageState, key) ? storageState[key] : defaults[key] });
+          },
+          set(items, callback) {
+            Object.assign(storageState, items);
+            callback();
+          }
+        }
+      },
+      tabs: {
+        create(_options, callback) { callback(); },
+        captureVisibleTab(_windowId, _options, callback) { callback(''); }
+      }
+    };
+  </script>
+  <script src="../background.js"></script>
+  <script>
+    (async () => {
+      const largeHtml = 'x'.repeat(12 * 1024 * 1024);
+      const reference = {
+        schemaVersion: 4,
+        id: 'ref_large_capsule',
+        createdAt: new Date().toISOString(),
+        source: { url: 'https://example.com', title: 'Large capsule', domain: 'example.com' },
+        selection: { label: 'main', selector: 'main' },
+        recordingSummary: { stateCount: 1, transitionCount: 0 },
+        capsule: {
+          version: 1,
+          page: { html: largeHtml, nodeCount: 1 },
+          viewport: { width: 1440, height: 900 },
+          recording: { version: 2, states: [], transitions: [] }
+        }
+      };
+
+      const metadata = await saveReference(reference);
+      const restored = await getCapsule(reference.id);
+      const index = await listReferences();
+      document.getElementById('storage-test-result').textContent = JSON.stringify({
+        capsuleChars: restored?.page?.html?.length || 0,
+        metadataHasCapsule: Object.prototype.hasOwnProperty.call(metadata, 'capsule'),
+        indexHasCapsule: Object.prototype.hasOwnProperty.call(index[0] || {}, 'capsule'),
+        indexJsonChars: JSON.stringify(index).length
+      });
+    })().catch((error) => {
+      document.getElementById('storage-test-result').textContent = JSON.stringify({ error: error.message });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reflib Library</title>
+  <link rel="stylesheet" href="library.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <header class="brand">
+        <p>Reflib</p>
+        <h1>Saved</h1>
+      </header>
+
+      <label class="search-field">
+        <span data-lucide="search"></span>
+        <input id="search-input" type="search" placeholder="Search references">
+      </label>
+
+      <nav class="filter-group">
+        <button class="filter active" type="button" data-filter-type="all" data-filter-value="all">
+          <span class="filter-label"><span data-lucide="archive"></span><span>All references</span></span>
+          <strong id="all-count">0</strong>
+        </button>
+      </nav>
+
+      <section>
+        <h2>Collections</h2>
+        <div id="collection-filters" class="filter-group"></div>
+      </section>
+
+      <section>
+        <h2>Domains</h2>
+        <div id="domain-filters" class="filter-group"></div>
+      </section>
+
+      <section class="stories-section">
+        <h2>All saved</h2>
+        <div id="story-list" class="story-list"></div>
+      </section>
+    </aside>
+
+    <main class="workbench">
+      <header class="topbar">
+        <div class="story-heading">
+          <p class="eyebrow">Canvas</p>
+          <h2 id="story-title">No reference selected</h2>
+          <p id="story-subtitle">Capture an element to create the first story.</p>
+        </div>
+        <div class="tools">
+          <div class="segmented" aria-label="Preview mode">
+            <button class="active" type="button" data-preview-mode="element">Element</button>
+            <button type="button" data-preview-mode="page">Page</button>
+          </div>
+          <select id="state-select" aria-label="Recorded state" hidden></select>
+          <select id="sort-select" aria-label="Sort references">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="domain">Domain</option>
+          </select>
+        </div>
+      </header>
+
+      <section id="stage" class="stage" aria-live="polite"></section>
+      <section id="stage-meta" class="stage-meta" aria-live="polite"></section>
+      <section id="reference-strip" class="reference-strip" aria-live="polite"></section>
+    </main>
+
+    <aside id="inspector" class="inspector" aria-live="polite">
+      <div class="empty-panel">
+        <h2>Inspector</h2>
+        <p>Select a story to inspect source, DOM path, styles, and snapshot metadata.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script src="reference-schema.js"></script>
+  <script src="lucide-icons.js"></script>
+  <script src="library.js"></script>
+</body>
+</html>

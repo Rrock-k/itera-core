@@ -1,0 +1,75 @@
+{
+  "projects": [
+    {
+      "id": "itera",
+      "name": "itera root project",
+      "root": "/project",
+      "git": {
+        "enabled": true,
+        "required": false,
+        "commitPrefix": "itera"
+      },
+      "allowed": [
+        ".gitignore",
+        "AGENTS.md",
+        "CONSTITUTION.md",
+        "README.md",
+        "INSTRUCTION_RU.txt",
+        "docker-compose.yml",
+        "package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "config/**/*.json",
+        "protocol/**/*.json",
+        "docs/**/*.md",
+        "examples/**/*.md",
+        "work/**/*.md",
+        "work/**/*.html",
+        ".codex/**/*.md",
+        ".codex/**/*.yaml",
+        "extension-next/manifest.json",
+        "extension-next/**/*.js",
+        "extension-next/**/*.html",
+        "extension-next/**/*.css",
+        "extension/tests/**/*.js",
+        "server/Dockerfile",
+        "server/package.json",
+        "server/public/**/*",
+        "server/src/**/*.js",
+        "server/tests/**/*.js",
+        "workspaces/**/*"
+      ],
+      "denied": [
+        ".git/**",
+        "data/**",
+        "node_modules/**",
+        "server/node_modules/**",
+        "extension-next/node_modules/**",
+        "*.png",
+        "*.jpg",
+        "*.jpeg",
+        "*.gif",
+        "*.webp",
+        "*.zip"
+      ],
+      "maxFileBytes": 2097152,
+      "validators": [
+        "extension"
+      ],
+      "afterApply": [
+        {
+          "ifChanged": "extension-next/**",
+          "action": "reload-extension"
+        },
+        {
+          "ifChanged": "server/**",
+          "action": "restart-server"
+        },
+        {
+          "ifChanged": "config/**",
+          "action": "restart-server"
+        }
+      ]
+    }
+  ]
+}

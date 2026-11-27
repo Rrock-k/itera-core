@@ -1,0 +1,73 @@
+БЫСТРЫЙ СТАРТ
+
+1. Перейди в корень repo.
+2. Запусти сервер:
+   docker compose up --build
+3. Найди pairing code:
+   docker compose logs -f
+4. Открой Chrome:
+   chrome://extensions
+5. Включи Developer mode.
+6. Load unpacked.
+7. Выбери папку:
+   extension-next/
+8. Открой sidepanel расширения и введи pairing code.
+
+ГЛАВНОЕ
+
+Есть один проект:
+
+project: itera
+
+Все пути идут от корня repo:
+
+extension-next/background.js
+server/src/server.js
+config/projects.json
+CONSTITUTION.md
+
+ID КОМАНД
+
+Каждый id команды начинается с числового префикса:
+
+001-ctx-example
+012-change-example
+
+Нельзя:
+
+ctx-example
+change-example
+
+Апдейты без числового префикса должны падать с ошибкой.
+
+ЕДИНЫЙ ПРОТОКОЛ
+
+Используй только ITERA_V2_COMMAND.
+
+Поддерживаются операции:
+- context/request
+- snapshot/snapshot
+- edit/apply
+- update/apply
+- tasks/update
+- ideas/update
+- terminal/exec
+
+Команда представляет собой один JSON-envelope с полями id, project, kind, action и payload. Вся команда должна находиться внутри одного fenced-блока text.
+
+ПРАВИЛА
+
+- id команды начинается с числового префикса.
+- Порядок полей: id, project, kind, action, payload.
+- В payload первым идёт короткий summary.
+- Для точечных правок используй edit/apply с точным текущим текстом.
+- Для полной записи, создания или удаления файлов используй update/apply с changePackage schema itera.change.v1.
+- Patch и unified diff запрещены.
+- Если контекст устарел — запроси актуальные файлы или snapshot.
+- Никаких host paths.
+- Никаких скрытых prefix/alias/fallback.
+
+ВОССТАНОВЛЕНИЕ
+
+Перед apply сервер создаёт backup в data/backups/.
+Rollback через API или CLI.

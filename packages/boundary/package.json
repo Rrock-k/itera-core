@@ -1,0 +1,8 @@
+{
+  "name": "@itera/boundary",
+  "private": true,
+  "version": "0.0.1-poc",
+  "type": "commonjs",
+  "description": "Boundary contract definitions for itera architecture maps",
+  "main": "index.js"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@itera/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Environment-agnostic itera core: engine, validator, prompt-registry, protocol. Talks to the world ONLY through ports (Files/Git/Preview/Process/Store). No fs/child_process/network here.",
+  "exports": {
+    ".": "./src/index.js",
+    "./ports": "./src/ports/index.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check src/index.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.2.0",
+    "acorn": "^8.17.0"
+  }
+}

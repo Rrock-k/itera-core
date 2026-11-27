@@ -1,0 +1,22 @@
+# runtime/generated data
+data/*
+!data/.gitkeep
+!data/README.md
+
+# local generated reports
+.itera/boundary-transport-report.json
+
+# local package manager cache
+.pnpm-store/
+
+# local Claude Code config (launch.json, settings.local.json)
+.claude/
+
+# pnpm workspace installs (lockfile IS committed)
+node_modules/
+**/node_modules/
+
+# local secrets
+.env
+# leftover runtime data of the removed session-manager (Chrome profiles)
+session-manager/

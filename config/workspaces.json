@@ -1,0 +1,111 @@
+{
+  "protocolProject": "itera",
+  "root": "/project",
+  "workspaces": [
+    {
+      "id": "itera-core",
+      "name": "Itera Core",
+      "root": ".",
+      "observability": [
+        "gate",
+        "postgres",
+        "runner",
+        "preview"
+      ],
+      "runner": {
+        "mode": "container",
+        "http": {
+          "port": 17374,
+          "healthPath": "/api/runner/health",
+          "timeoutMs": 1500
+        },
+        "container": {
+          "enabled": true,
+          "name": "itera-project-itera-core",
+          "workspaceRoot": ".",
+          "projectDir": "/project",
+          "workdir": "/project"
+        }
+      },
+      "git": {
+        "enabled": true,
+        "required": false,
+        "commitPrefix": "itera"
+      },
+      "allowed": [
+        ".gitignore",
+        "AGENTS.md",
+        "CONSTITUTION.md",
+        "README.md",
+        "INSTRUCTION_RU.txt",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml",
+        "docker-compose.yml",
+        "config/**/*.json",
+        "protocol/**/*.json",
+        "protocol/**/*.md",
+        "docs/**/*.md",
+        "examples/**/*.md",
+        "work/**/*.md",
+        "work/**/*.html",
+        ".itera/architecture.json",
+        ".itera/boundary-transport-report.json",
+        ".codex/**/*.md",
+        ".codex/**/*.yaml",
+        "extension-next/manifest.json",
+        "extension-next/**/*.js",
+        "extension-next/**/*.html",
+        "extension-next/**/*.css",
+        "extension/tests/**/*.js",
+        "host/**/*",
+        "reflib/**/*",
+        "packages/**/*.js",
+        "packages/**/*.json",
+        "packages/**/*.md",
+        "server/Dockerfile",
+        "server/package.json",
+        "server/public/**/*",
+        "server/src/**/*.js",
+        "server/tests/**/*.js"
+      ],
+      "denied": [
+        ".git/**",
+        "data/**",
+        "node_modules/**",
+        "server/node_modules/**",
+        "extension-next/node_modules/**",
+        "reflib/node_modules/**",
+        "packages/**/node_modules/**",
+        "workspaces/**",
+        "*.png",
+        "*.jpg",
+        "*.jpeg",
+        "*.gif",
+        "*.webp",
+        "*.zip"
+      ],
+      "maxFileBytes": 2097152,
+      "validators": [
+        "extension"
+      ],
+      "afterApply": [
+        {
+          "ifChanged": "extension-next/**",
+          "action": "reload-extension"
+        },
+        {
+          "ifChanged": "server/**",
+          "action": "restart-server"
+        },
+        {
+          "ifChanged": "config/**",
+          "action": "restart-server"
+        }
+      ],
+      "preview": {
+        "public": false
+      }
+    }
+  ]
+}

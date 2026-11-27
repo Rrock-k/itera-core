@@ -1,0 +1,113 @@
+services:
+  itera:
+    build:
+      context: ./server
+    container_name: itera-gate-runner
+    init: true
+    restart: unless-stopped
+    # --experimental-vm-modules lets the validator syntax-check ES modules
+    # (export/import) via vm.SourceTextModule instead of rejecting them.
+    command: ["node", "--experimental-vm-modules", "src/server.js"]
+    ports:
+      - "127.0.0.1:17373:17373"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "17373"
+      ITERA_CONFIG_PATH: "/project/config/projects.json"
+      ITERA_DATA_DIR: "/data"
+      ITERA_CONFIRM_TIMEOUT_MS: "90000"
+      ITERA_DOWNLOADS_HOST_DIR: "${HOME}/Downloads"
+      ITERA_DOWNLOADS_DIR: "/downloads"
+      ITERA_TELEGRAM_BOT_TOKEN: "${ITERA_TELEGRAM_BOT_TOKEN:-}"
+      ITERA_TELEGRAM_ADMIN_USER_IDS: "${ITERA_TELEGRAM_ADMIN_USER_IDS:-}"
+      ITERA_TELEGRAM_AUTH_MAX_AGE_SECONDS: "${ITERA_TELEGRAM_AUTH_MAX_AGE_SECONDS:-86400}"
+      ITERA_GATE_PUBLIC_URL: "${ITERA_GATE_PUBLIC_URL:-}"
+      # Hostnames Gate is published under. Anything addressed to them sees only
+      # the public surface (server/src/public-surface.js).
+      ITERA_GATE_PUBLIC_HOSTNAMES: "${ITERA_GATE_PUBLIC_HOSTNAMES:-}"
+      ITERA_ARENA_GOVERNANCE_URL: "${ITERA_ARENA_GOVERNANCE_URL:-}"
+      ITERA_ARENA_PREVIEW_REFRESH_TOKEN: "${ITERA_ARENA_PREVIEW_REFRESH_TOKEN:-}"
+      ITERA_DELEGATED_WORKSPACES_JSON: "${ITERA_DELEGATED_WORKSPACES_JSON:-}"
+      ITERA_GIT_TOKEN: "${ITERA_GIT_TOKEN:-}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/project
+      - ./data:/data
+      - ${HOME}/Downloads:/downloads:ro
+
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:17373/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  itera-postgres:
+    image: postgres:17
+    container_name: itera-postgres
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:55433:5432"
+    environment:
+      POSTGRES_DB: "itera"
+      POSTGRES_USER: "itera"
+      POSTGRES_PASSWORD: "${ITERA_POSTGRES_PASSWORD:-itera-local}"
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U itera -d itera"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  itera-cloudflare-tunnel:
+    profiles: ["public"]
+    image: cloudflare/cloudflared:latest
+    container_name: itera-cloudflare-tunnel
+    restart: unless-stopped
+    depends_on:
+      itera:
+        condition: service_healthy
+    command: ["tunnel", "--no-autoupdate", "run", "--token", "${ITERA_CLOUDFLARE_TUNNEL_TOKEN}"]
+    security_opt:
+      - no-new-privileges:true
+
+  itera-project-itera-core:
+    profiles: ["runners"]
+    build:
+      context: ./server
+    container_name: itera-project-itera-core
+    init: true
+    restart: unless-stopped
+    command: ["node", "/runner-server/src/project-runner.js"]
+    expose:
+      - "17374"
+    environment:
+      HOST: "0.0.0.0"
+      ITERA_RUNNER_PORT: "17374"
+      ITERA_WORKSPACE_ID: "itera-core"
+      ITERA_PROJECT_ROOT: "/project"
+      ITERA_DATA_DIR: "/data"
+      pnpm_config_store_dir: "/data/pnpm-store"
+      ITERA_GIT_TOKEN: "${ITERA_GIT_TOKEN:-}"
+    volumes:
+      - ./server:/runner-server:ro
+      - ./packages:/packages:ro
+      - ./node_modules:/node_modules:ro
+      - .:/project
+      - ./data/runners/itera-core/node_modules:/project/node_modules
+      - ./data/runners/itera-core:/data
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:17374/api/runner/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s

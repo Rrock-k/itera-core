@@ -1,0 +1,27 @@
+{
+  "name": "itera",
+  "private": true,
+  "packageManager": "pnpm@11.2.2",
+  "scripts": {
+    "boundary:architecture": "node packages/boundary/scripts/generate-architecture.js",
+    "boundary:check": "node packages/boundary/scripts/check-completeness.js",
+    "boundary:lint": "node packages/boundary/scripts/lint-boundaries.js",
+    "boundary:lint:strict": "node packages/boundary/scripts/lint-boundaries.js --strict",
+    "boundary:test": "node packages/boundary/tests/boundary.test.js && node --test packages/boundary/tests/completeness.test.js server/tests/boundary-architecture-hook.test.js server/tests/boundary-completeness.test.js",
+    "extension:test": "node --test extension/tests/*.test.js",
+    "server:test": "node --test server/tests/*.test.js",
+    "server:check": "node --check server/src/server.js && node --check server/src/project-runner.js && node --check server/src/project-runner-client.js",
+    "test": "pnpm extension:test && pnpm server:test && pnpm boundary:test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "itera monorepo — platform (Gate/runners), extension, and the environment-agnostic core package",
+  "dependencies": {
+    "pg": "^8.22.0",
+    "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.13"
+  }
+}

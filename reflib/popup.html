@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reflib</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <p class="eyebrow">Reflib</p>
+        <h1>Reference clipper</h1>
+      </div>
+      <span class="badge" id="count-badge">0</span>
+    </header>
+
+    <section class="page-card">
+      <span class="label">Current page</span>
+      <strong id="page-domain">No active page</strong>
+      <p id="page-title">Open an http or https tab to capture references.</p>
+    </section>
+
+    <section class="actions">
+      <button id="capture-button" type="button" class="primary">
+        <span data-lucide="mousePointer2"></span>
+        <span>Capture element</span>
+      </button>
+      <button id="library-button" type="button">
+        <span data-lucide="library"></span>
+        <span>Open library</span>
+      </button>
+    </section>
+
+    <p class="status" id="status">New references go to All saved.</p>
+  </main>
+
+  <script src="reference-schema.js"></script>
+  <script src="lucide-icons.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

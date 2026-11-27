@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "itera legacy (retired)",
+  "version": "2.0.0",
+  "description": "Retired reference package. Load extension-next instead.",
+  "action": {
+    "default_title": "itera legacy retired — load extension-next"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApQAQQrwoiUDjGwQIt6Oz4SSz+EaFkqfRQLhxA9InwL0+ZWlAJrCIAOKXJ+jjt9nZU7M9EeKOfSVkNN6y+EyWkUelKQ1d/JxbhA0iaSiQ/rsmpp/2oFtOrO6srcrHjSFJGe6aWoreYLiluu9aEHmajv3pKUeLBuZgltovvenyDaBLv7STqKs0jTso2EFGn6YxIkD4DikZ4qAoYY4dAqqqCeqcthpsaI51VTwonZldIyfa8hAbKhMNxIU6UN4iviAq3H3ULFDplj4uTps5y1ezJfgSrwFYcFA30WiS6SihX4h05Q2q1pCDBbw2vM5qwMtrJVxPSxUqYFMhO7HCJA6szQIDAQAB"
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html><body>
+  <main>
+    <div class="chat-turn-container user render" data-turn-role="User">
+      <ms-text-chunk>AI Studio user fixture</ms-text-chunk>
+    </div>
+    <div class="chat-turn-container model render" data-turn-role="Model">
+      <ms-text-chunk>AI Studio assistant fixture token</ms-text-chunk>
+    </div>
+    <form>
+      <ms-prompt-input>
+        <textarea data-fixture="composer" aria-label="Prompt">composer draft must stay excluded</textarea>
+        <button type="submit" class="ctrl-enter-submits" data-fixture="send">Run</button>
+        <button type="button" data-fixture="stop" aria-label="Stop" style="display:none">Stop</button>
+      </ms-prompt-input>
+    </form>
+  </main>
+</body></html>

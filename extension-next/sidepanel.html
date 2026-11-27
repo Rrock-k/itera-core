@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>itera next</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <button id="projectsButton" class="project-switcher" type="button" aria-label="Open projects" aria-expanded="false">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="project-switcher-copy">
+          <strong id="projectSwitcherName">Projects</strong>
+          <small id="subtitle">connecting to Gate…</small>
+        </span>
+        <span class="project-switcher-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div class="top-actions">
+        <label class="auto-control" title="Pause or resume automatic work">
+          <strong>Auto</strong>
+          <span class="switch">
+            <input id="autoEnabledInput" type="checkbox" checked aria-label="Automatic work">
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
+
+        <details class="top-menu">
+          <summary class="top-menu-button" aria-label="Open menu" title="Menu">•••</summary>
+          <nav class="top-menu-popover" aria-label="Itera tools">
+            <button id="startPromptButton" class="top-menu-link top-menu-action" type="button">
+              <span id="startPromptLabel">Start prompt</span>
+              <small id="startPromptDescription">Send this project setup to the current chat</small>
+            </button>
+            <section class="top-menu-section" aria-labelledby="automationPluginMenuTitle">
+              <div class="top-menu-section-head">
+                <span id="automationPluginMenuTitle">Automation plugins</span>
+                <small>Browser delivery adapters</small>
+              </div>
+              <div id="automationPluginMenu" class="automation-plugin-menu" aria-live="polite">
+                <small>Open the menu to load plugins.</small>
+              </div>
+            </section>
+            <a id="tasksPageLink" class="top-menu-link" href="http://127.0.0.1:17373/tasks" target="_blank" rel="noreferrer">
+              <span>Tasks</span>
+              <small>Project queue in a separate tab</small>
+            </a>
+            <a id="architectureLink" class="top-menu-link" href="http://127.0.0.1:17373/architecture" target="_blank" rel="noreferrer">
+              <span>Architecture</span>
+              <small>Actual · Planned · Diff</small>
+            </a>
+            <a id="promptMapLink" class="top-menu-link" href="http://127.0.0.1:17373/prompt-map" target="_blank" rel="noreferrer">
+              <span>Prompt Map</span>
+              <small>Instructions · Packs · Commands</small>
+            </a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <section id="gateRestartBanner" class="gate-restart-banner" hidden aria-live="assertive">
+      <span class="gate-restart-beacon" aria-hidden="true"></span>
+      <div class="gate-restart-copy">
+        <strong>Restart Gate</strong>
+        <p id="gateRestartMessage">The running Gate is older than the server code on disk.</p>
+      </div>
+      <button id="gateRestartButton" class="gate-restart-button" type="button">Restart now</button>
+    </section>
+
+    <section id="sessionSlowBanner" class="session-slow-banner" hidden aria-live="polite">
+      <span class="session-slow-beacon" aria-hidden="true"></span>
+      <div class="session-slow-copy">
+        <strong>Start a new chat</strong>
+        <p id="sessionSlowMessage">This ChatGPT session is responding much more slowly than expected.</p>
+      </div>
+      <a class="session-slow-action" href="https://chatgpt.com/" target="_blank" rel="noreferrer">New chat</a>
+    </section>
+
+    <section id="unboundPanel" class="unbound-panel" hidden aria-live="polite">
+      <div class="unbound-card">
+        <span class="unbound-mark" aria-hidden="true"></span>
+        <div class="unbound-copy">
+          <h2>Connect this chat to a project</h2>
+          <p id="unboundDescription">Choose the Gate-owned project that should own this conversation.</p>
+        </div>
+        <label id="unboundProjectField" class="unbound-project-field">
+          Project
+          <select id="unboundProjectSelect" aria-label="Project"></select>
+        </label>
+        <button id="unboundBindButton" class="unbound-bind-button" type="button">Bind to project</button>
+        <span id="unboundStatus" class="unbound-status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section id="noAdapterPanel" class="unbound-panel no-adapter-panel" hidden aria-live="polite">
+      <div class="unbound-card no-adapter-card">
+        <span class="unbound-mark no-adapter-mark" aria-hidden="true"></span>
+        <div class="unbound-copy">
+          <h2>Itera is not available on this site</h2>
+          <p>Open ChatGPT, Google AI Studio, or DeepSeek to connect a conversation to a project.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="workspace-tabs" role="tablist" aria-label="Workspace views">
+      <button id="activityTabButton" class="workspace-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="activityPanel">Activity</button>
+      <button id="threadsTabButton" class="workspace-tab" type="button" role="tab" aria-selected="false" aria-controls="threadsPanel"><span>Threads</span><span id="threadsUnreadCounter" class="workspace-tab-counter" hidden>0</span></button>
+      <button id="tasksTabButton" class="workspace-tab" type="button" role="tab" aria-selected="false" aria-controls="tasksPanel">Tasks</button>
+      <button id="ideasTabButton" class="workspace-tab" type="button" role="tab" aria-selected="false" aria-controls="ideasPanel"><span>Ideas</span><span id="ideasUnreadCounter" class="workspace-tab-counter" hidden>0</span></button>
+      <button id="artifactsTabButton" class="workspace-tab" type="button" role="tab" aria-selected="false" aria-controls="artifactsPanel">Artifacts</button>
+      <button id="systemTabButton" class="workspace-tab" type="button" role="tab" aria-selected="false" aria-controls="systemPanel">System</button>
+    </nav>
+
+    <div id="threadsPanel" class="workspace-panel threads-panel" hidden>
+    <section class="card threads-card">
+      <header class="section-head compact">
+        <div>
+          <h2>Threads</h2>
+          <p id="threadsMeta">Loading conversations…</p>
+        </div>
+        <button id="threadCreateButton" class="quiet-button" type="button" aria-expanded="false">New</button>
+      </header>
+
+      <form id="threadCreateForm" class="thread-create-form chat-composer" hidden>
+        <div id="threadCreateFiles" class="chat-composer-files" hidden aria-live="polite"></div>
+        <div class="project-skill-field">
+          <textarea id="threadCreateInput" rows="1" placeholder="Start a Thread…" aria-label="New Thread message" spellcheck="true"></textarea>
+          <div id="threadCreateSkills" class="project-skill-picker" data-skill-picker data-skill-target="#threadCreateInput" hidden></div>
+        </div>
+        <div class="chat-composer-toolbar thread-create-toolbar">
+          <input id="threadCreateFileInput" type="file" multiple hidden>
+          <button id="threadCreateAttachButton" class="chat-composer-tool chat-attach-button" type="button" aria-label="Attach files" title="Attach files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 12.5 5.8-5.8a3 3 0 0 1 4.2 4.2l-8.7 8.7a5 5 0 0 1-7.1-7.1l8.2-8.2"></path></svg></button>
+          <span id="threadCreateStatus" class="chat-composer-status" aria-live="polite"></span>
+          <button id="threadCreateCancelButton" class="chat-composer-tool chat-composer-cancel" type="button" aria-label="Cancel new Thread" title="Cancel">×</button>
+          <button id="threadCreateSendButton" class="chat-composer-tool chat-send-button" type="submit" aria-label="Send Thread" title="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17V7"></path><path d="m8.5 10.5 3.5-3.5 3.5 3.5"></path></svg></button>
+        </div>
+      </form>
+
+      <div id="threadsBox" class="threads-feed" aria-live="polite">
+        <div class="state-panel">
+          <div class="state-icon is-loading" aria-hidden="true"></div>
+          <div class="state-content">
+            <strong class="state-title">Loading Threads</strong>
+            <p class="state-description">Reading session-scoped conversations from Gate.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <div id="tasksPanel" class="workspace-panel" hidden>
+    <section class="card tasks-card">
+      <header class="section-head compact">
+        <div>
+          <p id="tasksMeta">Loading the project roadmap…</p>
+        </div>
+        <div class="task-head-actions">
+          <button id="taskQueueCreateButton" class="quiet-button task-queue-create-button" type="button" aria-expanded="false" aria-label="New queue" title="New queue">+ Queue</button>
+        </div>
+      </header>
+
+      <form id="taskQueueCreateForm" class="task-queue-create-form" hidden>
+        <input id="taskQueueNameInput" type="text" placeholder="Queue name" autocomplete="off" spellcheck="false">
+        <span id="taskQueueCreateStatus" class="task-queue-create-status" aria-live="polite"></span>
+        <div class="task-queue-create-actions">
+          <button id="taskQueueCancelButton" type="button">Cancel</button>
+          <button id="taskQueueAddButton" type="submit">Create</button>
+        </div>
+      </form>
+
+      <div id="taskCreateMount"></div>
+
+      <div id="tasksBox" class="tasks-feed" aria-live="polite">
+        <div class="state-panel">
+          <div class="state-icon is-loading" aria-hidden="true"></div>
+          <div class="state-content">
+            <strong class="state-title">Loading tasks</strong>
+            <p class="state-description">Reading server-owned task queues.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <div id="activityPanel" class="workspace-panel">
+    <section class="chat-composer-card">
+      <div class="chat-composer">
+        <div id="userMessageFiles" class="chat-composer-files" hidden aria-live="polite"></div>
+        <div id="userMessageSkillField" class="project-skill-field">
+          <textarea id="userMessageInput" rows="1" placeholder="Write a message…" aria-label="Message to agent"></textarea>
+          <div id="userMessageSkills" class="project-skill-picker" data-skill-picker data-skill-target="#userMessageInput" hidden></div>
+        </div>
+        <div class="chat-composer-toolbar">
+          <input id="userMessageFileInput" type="file" multiple hidden>
+          <button id="userMessageAttachButton" class="chat-composer-tool chat-attach-button" type="button" aria-label="Attach files" title="Attach files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 12.5 5.8-5.8a3 3 0 0 1 4.2 4.2l-8.7 8.7a5 5 0 0 1-7.1-7.1l8.2-8.2"></path></svg></button>
+          <span id="userMessageStatus" class="chat-composer-status" aria-live="polite"></span>
+          <button id="userMessageSendButton" class="chat-composer-tool chat-send-button" type="button" aria-label="Send message" title="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17V7"></path><path d="m8.5 10.5 3.5-3.5 3.5 3.5"></path></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card activity-card">
+      <header class="section-head">
+        <div>
+          <p id="activityMeta">Loading workspace activity…</p>
+        </div>
+        <div id="activityConnection" class="connection-pill is-loading">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span>Loading</span>
+        </div>
+      </header>
+
+      <details id="activityHandoffTray" class="activity-handoff-tray" hidden open aria-label="Combined Activity handoff">
+        <summary class="activity-handoff-head">
+          <div>
+            <strong>Handoff tray</strong>
+            <small id="activityHandoffMeta">Collecting Activity responses…</small>
+          </div>
+          <span class="activity-handoff-chevron" aria-hidden="true">›</span>
+        </summary>
+        <div id="activityHandoffTargets" class="activity-handoff-targets"></div>
+        <div id="activityHandoffItems" class="activity-handoff-items"></div>
+      </details>
+
+      <div id="activityBox" class="activity-feed" aria-live="polite">
+        <div class="activity-placeholder" data-activity-empty-state>
+          <span class="placeholder-orb"></span>
+          <div>
+            <strong>Connecting to Activity</strong>
+            <p>Commands and reports will appear here.</p>
+          </div>
+        </div>
+
+        <div id="activityPagination" class="activity-pagination" hidden>
+          <button id="activityLoadMoreButton" class="activity-load-more-button" type="button">Load more</button>
+          <span id="activityLoadMoreStatus" class="activity-load-more-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <div id="ideasPanel" class="workspace-panel ideas-panel" hidden>
+    <section class="card ideas-card">
+      <header class="section-head compact">
+        <div>
+          <h2>Ideas</h2>
+          <p id="ideasMeta">Loading project ideas…</p>
+        </div>
+        <div class="idea-head-actions">
+          <label class="idea-sort-control">
+            <span>Sort</span>
+            <select id="ideaSortSelect" aria-label="Sort Ideas">
+              <option value="activity">Recent activity</option>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </label>
+          <button id="ideaCreateButton" class="quiet-button" type="button">New</button>
+        </div>
+      </header>
+
+      <form id="ideaCreateForm" class="idea-create-form" hidden>
+        <input id="ideaTitleInput" type="text" placeholder="Idea title" autocomplete="off" spellcheck="false">
+        <textarea id="ideaTextInput" rows="4" placeholder="Describe the idea" spellcheck="false"></textarea>
+        <div class="idea-create-footer">
+          <span id="ideaCreateStatus" class="idea-create-status" aria-live="polite"></span>
+          <div class="idea-create-actions">
+            <button id="ideaCancelButton" type="button">Cancel</button>
+            <button id="ideaAddButton" type="submit">Add idea</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="ideasBox" class="ideas-feed" aria-live="polite">
+        <div class="state-panel">
+          <div class="state-icon is-loading" aria-hidden="true"></div>
+          <div class="state-content">
+            <strong class="state-title">Loading ideas</strong>
+            <p class="state-description">Reading server-owned idea and question threads.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <div id="artifactsPanel" class="workspace-panel artifacts-panel" hidden>
+    <section class="card artifacts-card">
+      <header class="section-head compact">
+        <div>
+          <h2>Artifacts</h2>
+          <p id="artifactsMeta">Loading project files…</p>
+        </div>
+        <button id="artifactCreateButton" class="quiet-button" type="button">New</button>
+      </header>
+
+      <form id="artifactCreateForm" class="artifact-create-form" hidden>
+        <input id="artifactTitleInput" type="text" placeholder="Title (optional)" autocomplete="off" spellcheck="false">
+        <input id="artifactSourceUrlInput" type="url" placeholder="Source URL (optional)" autocomplete="off" spellcheck="false">
+        <label class="artifact-file-field">
+          <span>File</span>
+          <input id="artifactFileInput" type="file" required>
+        </label>
+        <div class="artifact-create-footer">
+          <span id="artifactCreateStatus" class="artifact-create-status" aria-live="polite"></span>
+          <div class="artifact-create-actions">
+            <button id="artifactCancelButton" type="button">Cancel</button>
+            <button id="artifactAddButton" type="submit">Save artifact</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="artifactsBox" class="artifacts-feed" aria-live="polite">
+        <div class="state-panel">
+          <div class="state-icon is-loading" aria-hidden="true"></div>
+          <div class="state-content">
+            <strong class="state-title">Loading artifacts</strong>
+            <p class="state-description">Reading the Gate-owned project library.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <div id="systemPanel" class="workspace-panel system-panel" hidden>
+    <section class="card reload-jobs-card">
+      <header class="section-head compact">
+        <div>
+          <h2>Scheduled reloads</h2>
+          <p>Reload this conversation later and let Auto continue</p>
+        </div>
+      </header>
+
+      <form id="reloadJobForm" class="reload-job-form">
+        <input id="reloadJobAtInput" type="datetime-local" aria-label="Reload time" required>
+        <button id="reloadJobAddButton" type="submit">Schedule</button>
+        <span id="reloadJobStatus" class="reload-job-form-status" aria-live="polite"></span>
+      </form>
+
+      <div id="reloadJobsBox" class="reload-jobs-list" aria-live="polite">
+        <div class="state-panel">
+          <div class="state-icon is-loading" aria-hidden="true"></div>
+          <div class="state-content">
+            <strong class="state-title">Loading reload queue</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card project-guidance-card">
+      <header class="section-head compact">
+        <div>
+          <h2>Project guidance</h2>
+          <p>Edit Gate-owned AGENTS.md and project skills</p>
+        </div>
+        <button id="guidanceNewSkillButton" class="quiet-button" type="button">New skill</button>
+      </header>
+
+      <form id="guidanceForm" class="project-guidance-form">
+        <div class="project-guidance-toolbar">
+          <label class="project-guidance-file-field">
+            <span>File</span>
+            <select id="guidanceFileSelect" aria-label="Project guidance file">
+              <option value="agents">AGENTS.md</option>
+            </select>
+          </label>
+          <label id="guidanceSkillIdField" class="project-guidance-skill-field" hidden>
+            <span>Skill ID</span>
+            <input id="guidanceSkillIdInput" type="text" autocomplete="off" spellcheck="false" placeholder="example-skill" pattern="[a-z0-9][a-z0-9-]{0,63}">
+          </label>
+        </div>
+
+        <textarea id="guidanceContentInput" rows="14" aria-label="Project guidance Markdown" placeholder="Loading project guidance…" spellcheck="false"></textarea>
+
+        <div class="project-guidance-footer">
+          <span id="guidanceStatus" class="project-guidance-status" aria-live="polite"></span>
+          <div class="project-guidance-actions">
+            <button id="guidanceDeleteButton" type="button" hidden>Delete skill</button>
+            <button id="guidanceSaveButton" type="submit">Save</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="card runtime-card">
+      <header class="section-head compact">
+        <div>
+          <h2>Runtime</h2>
+          <p>Project preview and process lifecycle</p>
+        </div>
+        <button id="runtimeOpenButton" class="quiet-button runtime-open-button" type="button" disabled>Open preview</button>
+      </header>
+
+      <div id="runtimeBox" class="state-panel" aria-live="polite">
+        <div class="state-icon is-loading" aria-hidden="true"></div>
+        <div class="state-content">
+          <strong class="state-title">Loading project runtime</strong>
+          <p class="state-description">Reading the Gate-owned runtime state.</p>
+        </div>
+      </div>
+
+      <div id="runtimeActions" class="runtime-actions" hidden aria-label="Runtime actions"></div>
+    </section>
+
+    <section class="card">
+      <header class="section-head compact">
+        <div>
+          <h2>Automatic work</h2>
+          <p>Optional browser automation plugin</p>
+        </div>
+      </header>
+
+      <div id="autoBox" class="state-panel" aria-live="polite">
+        <div class="state-icon is-loading" aria-hidden="true"></div>
+        <div class="state-content">
+          <strong class="state-title">Loading automation state</strong>
+          <p class="state-description">Checking the active controller.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <header class="section-head compact">
+        <div>
+          <h2>Agent throughput</h2>
+          <p>Commands created in the last 10 minutes</p>
+        </div>
+      </header>
+
+      <div id="sessionSpeedBox" class="session-speed-box" aria-live="polite">
+        <div class="state-panel">
+          <div class="state-icon is-loading" aria-hidden="true"></div>
+          <div class="state-content">
+            <strong class="state-title">0 commands / 10 min</strong>
+            <p class="state-description">Waiting for agent commands in this session.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <header class="section-head compact">
+        <div>
+          <h2>Active session</h2>
+          <p>Gate session and optional browser driver</p>
+        </div>
+      </header>
+
+      <div id="sessionBox" class="state-panel" aria-live="polite">
+        <div class="state-icon is-loading" aria-hidden="true"></div>
+        <div class="state-content">
+          <strong class="state-title">Looking for a session</strong>
+          <p class="state-description">Checking the active ChatGPT tab.</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="deliveryBox" hidden aria-hidden="true"></div>
+
+    <details class="card settings-card">
+      <summary>
+        <span>
+          <strong>Gate settings</strong>
+          <small>Server, workspace and pairing</small>
+        </span>
+        <span class="summary-chevron" aria-hidden="true">›</span>
+      </summary>
+
+      <div class="settings-content">
+        <label>
+          Server URL
+          <input id="serverUrlInput" autocomplete="off" spellcheck="false">
+        </label>
+        <label>
+          Workspace ID
+          <input id="workspaceIdInput" autocomplete="off" spellcheck="false" value="itera-core">
+        </label>
+        <label>
+          Pairing code
+          <input id="pairCodeInput" autocomplete="off" spellcheck="false" placeholder="optional">
+        </label>
+        <div class="row">
+          <button id="saveSettingsButton" type="button">Save</button>
+          <button id="pairButton" type="button">Pair</button>
+          <button id="pairAutoButton" type="button">Auto pair</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="card diagnostics-card">
+      <summary>
+        <span>
+          <strong>Diagnostics</strong>
+          <small>Latest extension operation</small>
+        </span>
+        <span class="summary-chevron" aria-hidden="true">›</span>
+      </summary>
+
+      <div class="diagnostics-content">
+        <div>
+          <h2>Log</h2>
+          <pre id="logBox">ready</pre>
+        </div>
+      </div>
+    </details>
+    </div>
+  </main>
+
+  <section id="projectsPanel" class="detail-view projects-detail-view" hidden aria-label="Projects">
+    <header class="detail-header projects-detail-header">
+      <button id="projectsBackButton" class="detail-back" type="button" aria-label="Back" title="Back">‹</button>
+      <div class="detail-heading">
+        <strong>Projects</strong>
+        <small id="projectsMeta">Loading Gate-owned workspaces…</small>
+      </div>
+      <button id="projectCreateButton" class="detail-action quiet-button" type="button">New</button>
+    </header>
+
+    <div class="detail-body projects-detail-body">
+      <section class="card projects-card">
+        <form id="projectCreateForm" class="project-create-form" hidden>
+          <input id="projectNameInput" type="text" placeholder="Project name" autocomplete="off" spellcheck="false">
+          <label>
+            Runtime
+            <select id="projectRuntimeSelect" aria-label="Project runtime">
+              <option value="container">Container</option>
+              <option value="webcontainer">WebContainer</option>
+            </select>
+          </label>
+          <div class="project-create-footer">
+            <span id="projectCreateStatus" class="project-create-status" aria-live="polite"></span>
+            <div class="project-create-actions">
+              <button id="projectCancelButton" type="button">Cancel</button>
+              <button id="projectAddButton" type="submit">Create</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="projectsBox" class="projects-feed" aria-live="polite">
+          <div class="state-panel">
+            <div class="state-icon is-loading" aria-hidden="true"></div>
+            <div class="state-content">
+              <strong class="state-title">Loading projects</strong>
+              <p class="state-description">Reading workspaces and chat sessions from Gate.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <script src="tasks-ui.js"></script>
+  <script src="boundary-transport.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>itera architecture</title>
+  <link rel="stylesheet" href="/architecture.css">
+  <script src="/boundary-transport.js" defer></script>
+  <script src="/architecture-layout.js" defer></script>
+  <script src="/architecture.js" defer></script>
+</head>
+<body>
+  <main class="architecture-shell">
+    <header class="page-header">
+      <div class="page-heading">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Architecture</h1>
+          <p id="modelMeta">Loading the generated boundary model…</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="mode-switch" role="tablist" aria-label="Architecture state">
+          <button class="mode-button is-active" data-mode="actual" type="button" role="tab" aria-selected="true">Actual</button>
+          <button class="mode-button" data-mode="planned" type="button" role="tab" aria-selected="false">Planned</button>
+          <button class="mode-button" data-mode="diff" type="button" role="tab" aria-selected="false">Diff</button>
+        </div>
+        <button id="refreshButton" class="refresh-button" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <section class="summary-bar" aria-label="Architecture summary">
+      <div id="summaryMetrics" class="summary-metrics"></div>
+      <div id="diffLegend" class="diff-legend" hidden>
+        <span class="legend-item"><i class="legend-dot is-added"></i>Added</span>
+        <span class="legend-item"><i class="legend-dot is-removed"></i>Removed</span>
+        <span class="legend-item"><i class="legend-dot is-changed"></i>Changed</span>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="canvas-card">
+        <div class="canvas-controls" aria-label="Canvas navigation">
+          <button id="zoomOutButton" class="canvas-control" type="button" aria-label="Zoom out">−</button>
+          <span id="zoomLabel" class="zoom-label">100%</span>
+          <button id="zoomInButton" class="canvas-control" type="button" aria-label="Zoom in">+</button>
+          <button id="fitButton" class="canvas-control is-wide" type="button">Fit</button>
+        </div>
+        <div id="canvasEmpty" class="canvas-empty" hidden>
+          <strong>Planned architecture is not configured yet</strong>
+          <p>Add <code>.itera/architecture-planned.json</code> to enable Planned and Diff views.</p>
+        </div>
+        <svg id="architectureCanvas" viewBox="0 0 1200 760" role="img" aria-label="System architecture diagram"></svg>
+      </div>
+
+      <aside id="inspector" class="inspector" aria-live="polite">
+        <div class="inspector-empty">
+          <span class="inspector-icon" aria-hidden="true"></span>
+          <strong>Select a component or boundary</strong>
+          <p>Click any box or connection to inspect responsibilities, transports, methods, events, and factual coverage.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

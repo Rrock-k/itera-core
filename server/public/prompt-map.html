@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>itera · карта промптов</title>
+  <link rel="stylesheet" href="/prompt-map.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>Карта промптов</h1>
+      <span id="meta" class="meta"></span>
+    </div>
+    <nav class="tabs" aria-label="Вкладки">
+      <button type="button" id="tab-flow" class="tab active">Схема</button>
+      <button type="button" id="tab-history" class="tab">История</button>
+    </nav>
+    <label class="workspace-picker">
+      воркспейс
+      <select id="workspace-select"></select>
+    </label>
+  </header>
+
+  <!-- Схема: триггер → пакет → агент; детали пакета по клику -->
+  <main id="view-flow" class="layout-flow">
+    <section id="flow-lanes" class="flow-lanes" aria-label="Триггеры доставки"></section>
+    <section id="flow-agent" class="flow-agent">все доставки сходятся в один чат агента 🤖</section>
+    <section id="flow-detail" class="detail hidden">
+      <div id="pack-head" class="pack-head"></div>
+      <div class="detail-body">
+        <div id="recipe" class="recipe" aria-label="Из чего собирается"></div>
+        <div id="preview" class="preview" aria-label="Финальный промпт"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- История: что реально ушло агенту и почему -->
+  <main id="view-history" class="layout-history hidden">
+    <section id="history-list" class="history-list" aria-label="Доставки"></section>
+    <button type="button" id="history-more" class="history-more hidden">Показать ещё</button>
+  </main>
+
+  <div id="error" class="error hidden"></div>
+  <script src="/boundary-transport.js"></script>
+  <script src="/prompt-map.js"></script>
+</body>
+</html>

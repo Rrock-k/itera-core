@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reflib Recorder Harness</title>
+  <style>
+    body { margin: 0; padding: 48px; background: #eef0eb; color: #1d1d1f; font: 16px/1.4 system-ui, sans-serif; }
+    #start-test { margin-bottom: 28px; padding: 10px 14px; }
+    #component { width: 340px; min-height: 170px; padding: 28px; border: 1px solid #cfd4cb; border-radius: 18px; background: #fff; box-shadow: 0 18px 50px #1d1d1f14; }
+    #component::before { content: "Idle"; display: block; margin-bottom: 8px; color: #667068; font-size: 12px; text-transform: uppercase; }
+    #component:hover::before { content: "Hovered"; color: #b33b2e; }
+    #component h1 { margin: 0 0 14px; font-size: 22px; }
+    #component button, #component input, #component a { min-height: 38px; box-sizing: border-box; }
+    #component button { padding: 0 14px; border: 0; border-radius: 9px; background: #42594b; color: #fff; }
+    #component input { width: 100%; margin-top: 12px; padding: 0 10px; border: 1px solid #ccd2c8; border-radius: 9px; }
+    #menu { margin-top: 12px; padding: 12px; border-radius: 10px; background: #e5efe9; }
+    #link-toggle { display: inline-flex; align-items: center; margin-left: 8px; color: #42594b; }
+  </style>
+</head>
+<body>
+  <button id="start-test" type="button">Start Reflib test</button>
+  <section id="component">
+    <h1>Recorder component</h1>
+    <button id="toggle" type="button" aria-controls="menu" aria-expanded="false">Toggle menu</button>
+    <a id="link-toggle" href="#link-worked">Link action</a>
+    <input id="query" type="text" placeholder="Type a state">
+    <div id="menu" role="menu" hidden>Recorded menu state</div>
+  </section>
+
+  <script>
+    const runtimeListeners = [];
+    const captureSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="#eef0eb"/><rect x="48" y="100" width="396" height="226" rx="18" fill="#fff"/></svg>`;
+    window.__savedReferences = [];
+    window.chrome = {
+      runtime: {
+        lastError: null,
+        onMessage: { addListener(listener) { runtimeListeners.push(listener); } },
+        sendMessage(message, callback) {
+          if (message.type === 'REFLIB_CAPTURE_VISIBLE') {
+            callback({ ok: true, dataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(captureSvg)}` });
+            return;
+          }
+          if (message.type === 'REFLIB_EMBED_FONTS') {
+            callback({ ok: true, css: '', fileCount: 0, byteCount: 0 });
+            return;
+          }
+          if (message.type === 'REFLIB_SAVE_REFERENCE') {
+            const reference = message.reference;
+            const recording = reference?.capsule?.recording;
+            window.__savedReferences = reference ? [reference] : [];
+            let output = document.getElementById('save-result');
+            if (!output) {
+              output = document.createElement('pre');
+              output.id = 'save-result';
+              document.body.appendChild(output);
+            }
+            output.textContent = JSON.stringify(reference ? {
+              schemaVersion: reference.schemaVersion,
+              capsuleVersion: reference.capsule?.version,
+              pageCapsuleChars: reference.capsule?.page?.html?.length || 0,
+              stateCount: recording?.states?.length || 0,
+              transitionCount: recording?.transitions?.length || 0,
+              labels: (recording?.states || []).map((state) => state.label),
+              hasOpenMenuState: (recording?.states || []).some((state) => state.patch?.html?.includes('Recorded menu state')),
+              hasClickState: (recording?.states || []).some((state) => state.action?.type === 'click' && state.patch?.html?.includes('Recorded menu state')),
+              hasInputState: (recording?.states || []).some((state) => state.patch?.html?.includes('saved interaction')),
+              hasPageContext: reference.capsule?.page?.html?.includes('Recorder component') || false,
+              hasEmbeddedStylesheet: reference.capsule?.page?.html?.includes('data-reflib-snapshot-style') || false,
+              hasSavedCapture: Boolean(reference.capsule?.capture?.selectedImageDataUrl),
+              usesPatches: (recording?.states || []).every((state) => Boolean(state.patch?.html) && !state.render),
+              hasTargetSelectors: (recording?.states || []).slice(1).every((state) => Boolean(state.action?.targetSelector)),
+              uniqueFingerprints: new Set((recording?.states || []).map((state) => state.fingerprint)).size
+            } : null);
+            callback({ ok: true, reference: { id: reference.id, schemaVersion: reference.schemaVersion } });
+            return;
+          }
+          callback({ ok: false, error: 'Unsupported harness message' });
+        }
+      }
+    };
+
+    document.getElementById('start-test').addEventListener('click', () => {
+      runtimeListeners.forEach((listener) => listener({ type: 'REFLIB_START_CAPTURE' }, null, () => {}));
+    });
+    document.getElementById('toggle').addEventListener('click', () => {
+      const menu = document.getElementById('menu');
+      const nextOpen = menu.hidden;
+      menu.hidden = !nextOpen;
+      document.getElementById('toggle').setAttribute('aria-expanded', String(nextOpen));
+    });
+    document.getElementById('link-toggle').addEventListener('click', () => {
+      document.getElementById('component').setAttribute('data-link-clicked', 'true');
+    });
+  </script>
+  <script src="../reference-schema.js"></script>
+  <script src="../lucide-icons.js"></script>
+  <script src="../render-snapshot.js"></script>
+  <script src="../content.js"></script>
+</body>
+</html>

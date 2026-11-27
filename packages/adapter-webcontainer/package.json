@@ -1,0 +1,20 @@
+{
+  "name": "@itera/adapter-webcontainer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser WebContainer runtime adapter for @itera/core ports: virtual FS, sandboxed processes, preview lifecycle, browser store, and injectable isomorphic git.",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "dependencies": {
+    "@itera/core": "workspace:*"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check src/index.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

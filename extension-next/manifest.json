@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "itera next",
+  "version": "0.1.0",
+  "description": "Minimal v2 Itera controller: raw command ingest, activity view, and pending batch delivery.",
+  "cross_origin_embedder_policy": {
+    "value": "require-corp"
+  },
+  "cross_origin_opener_policy": {
+    "value": "same-origin"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyk0OTlC4KC1Ia0yI8b0o8fADzLWmn6Jbj7yk4Re41hx1DSB+3eudvZLlBwAnf/vLUVogQ8tEJ8qjGBHdcK4mLLJogb9FMltVVq3Kb279hIZ6wOYo9JYQUgwkeMQ4R4/DXaZX4GiOUj3UhNAewfNoHWUxigLlHkb7ywhcxb5Hyg/oilxHb60p1Um0o/StPL7FC/cFdrALMSry/B9ZQbUWlFHcff4GyZuXT9Oy4C+N0/kSINdLaFHmQd2L3mm5oDC+Yi3yPML//+i6kx6aA/xm9lPBFIt7NOS3lBp4c5ITXROm8fiyBXgI3puTQFqKCKkNuQ153a+/L26w3YoMYtSZPwIDAQAB",
+  "permissions": [
+    "activeTab",
+    "debugger",
+    "scripting",
+    "tabs",
+    "tabGroups",
+    "storage",
+    "sidePanel",
+    "alarms",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:17373/*",
+    "http://localhost:17373/*",
+    "https://*.webcontainer-api.io/*",
+    "https://*.webcontainer.io/*",
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://aistudio.google.com/*",
+    "https://chat.deepseek.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "itera next"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://aistudio.google.com/*",
+        "https://chat.deepseek.com/*"
+      ],
+      "js": [
+        "boundary-transport.js",
+        "provider-session.js",
+        "provider-adapters.js",
+        "provider-dom.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
+}
